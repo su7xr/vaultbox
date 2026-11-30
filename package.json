@@ -1,0 +1,15 @@
+{
+  "name": "vaultbox",
+  "version": "1.0.0",
+  "description": "Personal file locker",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "multer": "^2.0.2",
+    "bcryptjs": "^3.0.2",
+    "express-session": "^1.18.2"
+  }
+}
