@@ -13,22 +13,78 @@ const PORT = process.env.PORT || 3000;
 const DATA_DIR = path.join(__dirname, "data");
 const STORAGE_DIR = path.join(__dirname, "storage");
 
-if (!fs.existsSync(DATA_DIR))
-    fs.mkdirSync(DATA_DIR);
+if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+}
 
-if (!fs.existsSync(STORAGE_DIR))
-    fs.mkdirSync(STORAGE_DIR);
+if (!fs.existsSync(STORAGE_DIR)) {
+    fs.mkdirSync(STORAGE_DIR, { recursive: true });
+}
 
+const USERS_FILE = path.join(DATA_DIR, "users.json");
 
-/* Simple JSON database */
-const USERS_FILE =
-    path.join(DATA_DIR, "users.json");
-
-if (!fs.existsSync(USERS_FILE))
+if (!fs.existsSync(USERS_FILE)) {
     fs.writeFileSync(USERS_FILE, "[]");
+}
 
 
-function getUsers(){
+/* CORS */
+app.use((req, res, next) => {
+
+    res.header(
+        "Access-Control-Allow-Origin",
+        "https://su7xr.github.io"
+    );
+
+    res.header(
+        "Access-Control-Allow-Credentials",
+        "true"
+    );
+
+    res.header(
+        "Access-Control-Allow-Headers",
+        "Content-Type"
+    );
+
+    res.header(
+        "Access-Control-Allow-Methods",
+        "GET,POST,DELETE,OPTIONS"
+    );
+
+    if (req.method === "OPTIONS") {
+        return res.sendStatus(204);
+    }
+
+    next();
+});
+
+
+app.use(express.json());
+
+app.use(express.static(__dirname));
+
+
+/* Session */
+app.use(session({
+
+    secret:
+        process.env.SESSION_SECRET ||
+        "CHANGE_THIS_SECRET_123456789",
+
+    resave: false,
+
+    saveUninitialized: false,
+
+    cookie: {
+        httpOnly: true,
+        sameSite: "none",
+        secure: true
+    }
+
+}));
+
+
+function getUsers() {
 
     return JSON.parse(
         fs.readFileSync(USERS_FILE, "utf8")
@@ -37,60 +93,20 @@ function getUsers(){
 }
 
 
-function saveUsers(users){
+function saveUsers(users) {
 
     fs.writeFileSync(
         USERS_FILE,
-        JSON.stringify(users,null,2)
+        JSON.stringify(users, null, 2)
     );
 
 }
 
 
-/* Express */
-app.use(express.json());
+/* LOGIN / CREATE ACCOUNT */
+app.post("/api/login", async (req, res) => {
 
-app.use(express.static(__dirname));
-
-
-/* Sessions */
-app.use(session({
-
-    secret:
-        process.env.SESSION_SECRET ||
-        "CHANGE_THIS_SECRET_IN_PRODUCTION",
-
-    resave:false,
-
-    saveUninitialized:false,
-
-    cookie:{
-        httpOnly:true,
-        sameSite:"lax",
-        secure:false
-    }
-
-}));
-
-
-/* File upload */
-const upload = multer({
-
-    dest: STORAGE_DIR,
-
-    limits:{
-        fileSize: 100 * 1024 * 1024
-    }
-
-});
-
-
-/*
-Create account / Login
-*/
-app.post("/api/login", async (req,res)=>{
-
-    try{
+    try {
 
         const name =
             String(req.body.name || "").trim();
@@ -98,7 +114,7 @@ app.post("/api/login", async (req,res)=>{
         const password =
             String(req.body.password || "");
 
-        if(!name || password.length < 6){
+        if (!name || password.length < 6) {
 
             return res.status(400).json({
                 message:
@@ -109,18 +125,16 @@ app.post("/api/login", async (req,res)=>{
 
         let users = getUsers();
 
-        let user =
-            users.find(
-                u =>
-                    u.name.toLowerCase() ===
-                    name.toLowerCase()
-            );
+        let user = users.find(
+            u =>
+                u.name.toLowerCase() ===
+                name.toLowerCase()
+        );
 
 
-        /*
-        Existing user
-        */
-        if(user){
+        /* Existing user */
+
+        if (user) {
 
             const correct =
                 await bcrypt.compare(
@@ -128,28 +142,26 @@ app.post("/api/login", async (req,res)=>{
                     user.password
                 );
 
-            if(!correct){
+            if (!correct) {
 
                 return res.status(401).json({
-                    message:
-                        "Wrong password."
+                    message: "Wrong password."
                 });
 
             }
 
         }
 
-        /*
-        New user
-        */
-        else{
+
+        /* New user */
+
+        else {
 
             user = {
 
-                id:
-                    crypto.randomUUID(),
+                id: crypto.randomUUID(),
 
-                name,
+                name: name,
 
                 password:
                     await bcrypt.hash(
@@ -172,19 +184,21 @@ app.post("/api/login", async (req,res)=>{
 
         res.json({
 
-            user:{
-                id:user.id,
-                name:user.name
+            user: {
+                id: user.id,
+                name: user.name
             }
 
         });
 
-    }catch(error){
+    }
+
+    catch (error) {
 
         console.error(error);
 
         res.status(500).json({
-            message:"Server error."
+            message: "Server error."
         });
 
     }
@@ -192,15 +206,14 @@ app.post("/api/login", async (req,res)=>{
 });
 
 
-/*
-Require login
-*/
-function auth(req,res,next){
+/* LOGIN REQUIRED */
 
-    if(!req.session.userId){
+function auth(req, res, next) {
+
+    if (!req.session.userId) {
 
         return res.status(401).json({
-            message:"Please login."
+            message: "Please login."
         });
 
     }
@@ -210,19 +223,30 @@ function auth(req,res,next){
 }
 
 
-/*
-Upload
-*/
+/* UPLOAD */
+
+const upload = multer({
+
+    dest: STORAGE_DIR,
+
+    limits: {
+        fileSize:
+            100 * 1024 * 1024
+    }
+
+});
+
+
 app.post(
     "/api/upload",
     auth,
     upload.single("file"),
-    (req,res)=>{
+    (req, res) => {
 
-        if(!req.file){
+        if (!req.file) {
 
             return res.status(400).json({
-                message:"No file selected."
+                message: "No file selected."
             });
 
         }
@@ -237,7 +261,7 @@ app.post(
 
         let files = [];
 
-        if(fs.existsSync(metadataFile)){
+        if (fs.existsSync(metadataFile)) {
 
             files =
                 JSON.parse(
@@ -252,8 +276,7 @@ app.post(
 
         const item = {
 
-            id:
-                crypto.randomUUID(),
+            id: crypto.randomUUID(),
 
             originalName:
                 req.file.originalname,
@@ -275,26 +298,29 @@ app.post(
 
         fs.writeFileSync(
             metadataFile,
-            JSON.stringify(files,null,2)
+            JSON.stringify(
+                files,
+                null,
+                2
+            )
         );
 
 
         res.json({
-            message:"File uploaded.",
-            file:item
+            message: "File uploaded.",
+            file: item
         });
 
     }
 );
 
 
-/*
-Get user's files
-*/
+/* GET FILES */
+
 app.get(
     "/api/files",
     auth,
-    (req,res)=>{
+    (req, res) => {
 
         const metadataFile =
             path.join(
@@ -303,7 +329,7 @@ app.get(
             );
 
 
-        if(!fs.existsSync(metadataFile)){
+        if (!fs.existsSync(metadataFile)) {
 
             return res.json([]);
 
@@ -325,13 +351,12 @@ app.get(
 );
 
 
-/*
-Download
-*/
+/* DOWNLOAD */
+
 app.get(
     "/api/download/:id",
     auth,
-    (req,res)=>{
+    (req, res) => {
 
         const metadataFile =
             path.join(
@@ -340,8 +365,12 @@ app.get(
             );
 
 
-        if(!fs.existsSync(metadataFile))
-            return res.status(404).send("Not found");
+        if (!fs.existsSync(metadataFile)) {
+
+            return res.status(404)
+                .send("Not found");
+
+        }
 
 
         const files =
@@ -355,12 +384,17 @@ app.get(
 
         const file =
             files.find(
-                f => f.id === req.params.id
+                f =>
+                    f.id === req.params.id
             );
 
 
-        if(!file)
-            return res.status(404).send("File not found");
+        if (!file) {
+
+            return res.status(404)
+                .send("File not found");
+
+        }
 
 
         const filePath =
@@ -370,8 +404,12 @@ app.get(
             );
 
 
-        if(!fs.existsSync(filePath))
-            return res.status(404).send("File missing");
+        if (!fs.existsSync(filePath)) {
+
+            return res.status(404)
+                .send("File missing");
+
+        }
 
 
         res.download(
@@ -383,13 +421,12 @@ app.get(
 );
 
 
-/*
-Delete
-*/
+/* DELETE */
+
 app.delete(
     "/api/files/:id",
     auth,
-    (req,res)=>{
+    (req, res) => {
 
         const metadataFile =
             path.join(
@@ -398,10 +435,13 @@ app.delete(
             );
 
 
-        if(!fs.existsSync(metadataFile))
+        if (!fs.existsSync(metadataFile)) {
+
             return res.status(404).json({
-                message:"File not found."
+                message: "File not found."
             });
+
+        }
 
 
         let files =
@@ -415,14 +455,15 @@ app.delete(
 
         const file =
             files.find(
-                f => f.id === req.params.id
+                f =>
+                    f.id === req.params.id
             );
 
 
-        if(!file){
+        if (!file) {
 
             return res.status(404).json({
-                message:"File not found."
+                message: "File not found."
             });
 
         }
@@ -435,51 +476,60 @@ app.delete(
             );
 
 
-        if(fs.existsSync(filePath))
+        if (fs.existsSync(filePath)) {
+
             fs.unlinkSync(filePath);
+
+        }
 
 
         files =
             files.filter(
-                f => f.id !== req.params.id
+                f =>
+                    f.id !== req.params.id
             );
 
 
         fs.writeFileSync(
             metadataFile,
-            JSON.stringify(files,null,2)
+            JSON.stringify(
+                files,
+                null,
+                2
+            )
         );
 
 
         res.json({
-            message:"File deleted."
+            message: "File deleted."
         });
 
     }
 );
 
 
-/*
-Logout
-*/
+/* LOGOUT */
+
 app.post(
     "/api/logout",
-    (req,res)=>{
+    (req, res) => {
 
-        req.session.destroy(()=>{
+        req.session.destroy(() => {
+
             res.json({
-                message:"Logged out."
+                message: "Logged out."
             });
+
         });
 
     }
 );
 
 
-app.listen(PORT,()=>{
+app.listen(PORT, () => {
 
     console.log(
-        `VaultBox running on http://localhost:${PORT}`
+        `VaultBox running on port ${PORT}`
     );
 
 });
