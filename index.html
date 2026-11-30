@@ -1,271 +1,267 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VaultBox</title>
+<title>VaultBox - Personal Cloud Locker</title>
 
 <style>
-*{
-    box-sizing:border-box;
-    margin:0;
-    padding:0;
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
-body{
-    font-family:Arial, sans-serif;
-    min-height:100vh;
-    color:white;
-    background:
-      radial-gradient(circle at top,#173b68 0%,#081525 45%,#030810 100%);
+body {
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    color: white;
+    background: radial-gradient(circle at top, #173b68, #081525 55%, #030810);
 }
 
-header{
-    height:70px;
-    padding:0 30px;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    border-bottom:1px solid #263c57;
-    background:#071321dd;
+header {
+    padding: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: #071321;
+    border-bottom: 1px solid #263c57;
 }
 
-.logo{
-    font-size:24px;
-    font-weight:bold;
+.logo {
+    font-size: 25px;
+    font-weight: bold;
 }
 
-.logo span{
-    color:#55b5ff;
+.logo span {
+    color: #55b5ff;
 }
 
-.container{
-    width:90%;
-    max-width:1000px;
-    margin:50px auto;
+.container {
+    width: 92%;
+    max-width: 950px;
+    margin: 40px auto;
 }
 
-.card{
-    background:#0b1828ee;
-    border:1px solid #29415e;
-    border-radius:22px;
-    padding:30px;
-    box-shadow:0 20px 70px #0008;
+.card {
+    background: #0b1828;
+    border: 1px solid #29415e;
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 20px 70px #0006;
 }
 
-.login{
-    max-width:500px;
-    margin:auto;
+.login {
+    max-width: 500px;
+    margin: auto;
 }
 
-h1{
-    margin-bottom:10px;
+h1 {
+    margin-bottom: 12px;
 }
 
-p{
-    color:#9db0c5;
-    line-height:1.5;
+p {
+    color: #9db0c5;
+    line-height: 1.6;
 }
 
-label{
-    display:block;
-    margin-top:20px;
-    margin-bottom:7px;
-    color:#c9d7e7;
+label {
+    display: block;
+    margin-top: 20px;
+    margin-bottom: 8px;
 }
 
-input{
-    width:100%;
-    padding:14px;
-    border-radius:10px;
-    border:1px solid #314b68;
-    background:#07111e;
-    color:white;
-    outline:none;
+input {
+    width: 100%;
+    padding: 14px;
+    background: #07111e;
+    color: white;
+    border: 1px solid #314b68;
+    border-radius: 10px;
+    font-size: 16px;
 }
 
-input:focus{
-    border-color:#55b5ff;
+.password {
+    display: flex;
+    gap: 8px;
 }
 
-.password{
-    display:flex;
-    gap:8px;
+.password input {
+    min-width: 0;
 }
 
-.password input{
-    flex:1;
+button {
+    padding: 13px 16px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 15px;
 }
 
-button{
-    border:none;
-    border-radius:10px;
-    padding:12px 16px;
-    cursor:pointer;
+.primary {
+    width: 100%;
+    margin-top: 22px;
+    color: white;
+    font-weight: bold;
+    background: linear-gradient(135deg, #2196f3, #735cff);
 }
 
-.primary{
-    width:100%;
-    margin-top:22px;
-    color:white;
-    font-weight:bold;
-    background:linear-gradient(135deg,#2196f3,#735cff);
+.secondary {
+    color: white;
+    background: #12263e;
+    border: 1px solid #304b68;
 }
 
-.secondary{
-    background:#12263e;
-    color:white;
-    border:1px solid #304b68;
+.dashboard {
+    display: none;
 }
 
-.dashboard{
-    display:none;
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
 }
 
-.top{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:15px;
-    margin-bottom:20px;
+.actions {
+    display: flex;
+    gap: 10px;
 }
 
-.actions{
-    display:flex;
-    gap:10px;
+.upload {
+    position: relative;
+    overflow: hidden;
+    display: inline-block;
+    margin: 0;
+    padding: 13px 16px;
+    border-radius: 10px;
+    background: #12263e;
+    border: 1px solid #304b68;
+    cursor: pointer;
 }
 
-.upload{
-    position:relative;
-    overflow:hidden;
+.upload input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
 }
 
-.upload input{
-    position:absolute;
-    inset:0;
-    opacity:0;
-    cursor:pointer;
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin: 20px 0;
 }
 
-.stats{
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:15px;
-    margin:20px 0;
+.stat {
+    background: #091727;
+    border: 1px solid #263d58;
+    padding: 20px;
+    border-radius: 15px;
 }
 
-.stat{
-    background:#091727;
-    border:1px solid #263d58;
-    padding:20px;
-    border-radius:15px;
+.stat b {
+    font-size: 24px;
 }
 
-.stat b{
-    font-size:24px;
+.stat small {
+    display: block;
+    color: #8fa4ba;
+    margin-top: 5px;
 }
 
-.stat small{
-    display:block;
-    color:#8fa4ba;
-    margin-top:5px;
+.files {
+    margin-top: 20px;
 }
 
-.files{
-    margin-top:20px;
+.file {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid #20354d;
 }
 
-.file{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:10px;
-    padding:16px 0;
-    border-bottom:1px solid #20354d;
+.file-info {
+    min-width: 0;
 }
 
-.file:last-child{
-    border-bottom:0;
+.file-name {
+    overflow-wrap: anywhere;
 }
 
-.file-info{
-    min-width:0;
+.file-size {
+    color: #8298ae;
+    font-size: 12px;
+    margin-top: 5px;
 }
 
-.file-name{
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
+.file-buttons {
+    display: flex;
+    gap: 7px;
 }
 
-.file-size{
-    color:#8298ae;
-    font-size:12px;
-    margin-top:4px;
+.empty {
+    text-align: center;
+    padding: 30px;
+    color: #8298ae;
 }
 
-.file-buttons{
-    display:flex;
-    gap:6px;
+.message {
+    margin-top: 15px;
+    color: #7ec8ff;
+    font-size: 14px;
+    overflow-wrap: anywhere;
 }
 
-.empty{
-    text-align:center;
-    padding:35px;
-    color:#8298ae;
+.logout {
+    background: #3b1c25;
 }
 
-.message{
-    margin-top:15px;
-    color:#7ec8ff;
-    font-size:14px;
-}
-
-.logout{
-    background:#3b1c25;
-    border-color:#69313e;
-}
-
-@media(max-width:650px){
-    .container{
-        width:94%;
-        margin:25px auto;
+@media(max-width:650px) {
+    .container {
+        margin: 25px auto;
     }
 
-    header{
-        padding:0 15px;
+    header {
+        padding: 17px;
     }
 
-    .top{
-        flex-direction:column;
-        align-items:flex-start;
+    .top {
+        flex-direction: column;
+        align-items: flex-start;
     }
 
-    .actions{
-        width:100%;
+    .actions {
+        width: 100%;
     }
 
     .actions button,
-    .actions label{
-        flex:1;
-        text-align:center;
+    .actions label {
+        flex: 1;
+        text-align: center;
     }
 
-    .stats{
-        grid-template-columns:1fr;
+    .stats {
+        grid-template-columns: 1fr;
     }
 
-    .file{
-        align-items:flex-start;
-        flex-direction:column;
+    .file {
+        flex-direction: column;
+        align-items: flex-start;
     }
 
-    .file-buttons{
-        width:100%;
+    .file-buttons {
+        width: 100%;
     }
 
-    .file-buttons button{
-        flex:1;
+    .file-buttons button {
+        flex: 1;
     }
 }
 </style>
@@ -280,14 +276,13 @@ button{
 
 <div class="container">
 
-<!-- LOGIN / CREATE -->
 <section id="authCard" class="card login">
 
     <h1>Welcome to VaultBox 🔐</h1>
 
     <p>
-        Apna naam enter karo, password generate karo
-        aur apna personal file locker create karo.
+        Apna naam enter karo, password banao
+        aur apna personal file locker kholo.
     </p>
 
     <label>Name</label>
@@ -296,6 +291,7 @@ button{
         type="text"
         placeholder="Enter your name"
         maxlength="40"
+        autocomplete="username"
     >
 
     <label>Password</label>
@@ -304,21 +300,16 @@ button{
         <input
             id="password"
             type="password"
-            placeholder="Password"
+            placeholder="Enter password"
+            autocomplete="current-password"
         >
 
-        <button
-            class="secondary"
-            onclick="generatePassword()"
-        >
+        <button class="secondary" onclick="generatePassword()">
             Generate
         </button>
     </div>
 
-    <button
-        class="primary"
-        onclick="login()"
-    >
+    <button class="primary" id="loginButton" onclick="login()">
         Create / Open Locker
     </button>
 
@@ -327,42 +318,32 @@ button{
 </section>
 
 
-<!-- DASHBOARD -->
 <section id="dashboard" class="dashboard">
 
     <div class="top">
-
         <div>
             <h1>Hello, <span id="userName"></span> 👋</h1>
-
-            <p>
-                Your secure personal locker
-            </p>
+            <p>Your personal locker</p>
         </div>
 
         <div class="actions">
 
-            <label class="secondary upload">
+            <label class="upload">
                 + Add Files
-
                 <input
                     type="file"
+                    id="fileInput"
                     multiple
                     onchange="uploadFiles(this.files)"
                 >
             </label>
 
-            <button
-                class="secondary logout"
-                onclick="logout()"
-            >
+            <button class="secondary logout" onclick="logout()">
                 Lock
             </button>
 
         </div>
-
     </div>
-
 
     <div class="stats">
 
@@ -372,27 +353,26 @@ button{
         </div>
 
         <div class="stat">
-            <b id="storageSize">0 MB</b>
+            <b id="storageSize">0 B</b>
             <small>Storage Used</small>
         </div>
 
         <div class="stat">
             <b>🔒</b>
-            <small>Private Locker</small>
+            <small>Personal Locker</small>
         </div>
 
     </div>
 
-
     <div class="card files">
 
-        <h2>My Files</h2>
+        <h2>My Files 📁</h2>
 
         <div id="fileList">
-            <div class="empty">
-                No files uploaded yet.
-            </div>
+            <div class="empty">Loading files...</div>
         </div>
+
+        <div id="fileMessage" class="message"></div>
 
     </div>
 
@@ -403,20 +383,24 @@ button{
 
 <script>
 
+/* Your Render backend */
+const API = "https://vaultbox-woic.onrender.com";
+
+
 let currentUser = null;
 
 
-/* Generate strong random password */
-function generatePassword(){
+/* Password generator */
+function generatePassword() {
 
     const chars =
         "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
 
-    let password = "";
-
-    const values = new Uint32Array(14);
+    const values = new Uint32Array(16);
 
     crypto.getRandomValues(values);
+
+    let password = "";
 
     values.forEach(value => {
         password += chars[value % chars.length];
@@ -426,8 +410,31 @@ function generatePassword(){
 }
 
 
-/* Login */
-async function login(){
+/* Common API request */
+async function api(path, options = {}) {
+
+    const response = await fetch(API + path, {
+        ...options,
+        credentials: "include"
+    });
+
+    if (!response.ok) {
+        let errorMessage = "Request failed.";
+
+        try {
+            const data = await response.json();
+            errorMessage = data.message || errorMessage;
+        } catch {}
+
+        throw new Error(errorMessage);
+    }
+
+    return response;
+}
+
+
+/* Login / Create account */
+async function login() {
 
     const name =
         document.getElementById("name").value.trim();
@@ -438,255 +445,284 @@ async function login(){
     const message =
         document.getElementById("message");
 
-    if(!name){
+    const button =
+        document.getElementById("loginButton");
 
-        message.textContent =
-            "Please enter your name.";
-
+    if (!name) {
+        message.textContent = "Please enter your name.";
         return;
     }
 
-    if(password.length < 6){
-
-        message.textContent =
-            "Password must be at least 6 characters.";
-
+    if (password.length < 6) {
+        message.textContent = "Password must be at least 6 characters.";
         return;
     }
 
-    try{
+    button.disabled = true;
+    button.textContent = "Please wait...";
+    message.textContent = "";
 
-        const response = await fetch("/api/login",{
+    try {
 
-            method:"POST",
-
-            headers:{
-                "Content-Type":"application/json"
+        const response = await api("/api/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
             },
-
-            body:JSON.stringify({
+            body: JSON.stringify({
                 name,
                 password
             })
-
         });
 
         const data = await response.json();
 
-        if(!response.ok){
-
-            message.textContent =
-                data.message;
-
-            return;
-        }
-
         currentUser = data.user;
 
-        document.getElementById("authCard")
-            .style.display = "none";
+        document.getElementById("authCard").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        document.getElementById("userName").textContent = currentUser.name;
 
-        document.getElementById("dashboard")
-            .style.display = "block";
+        await loadFiles();
 
-        document.getElementById("userName")
-            .textContent = currentUser.name;
-
-        loadFiles();
-
-    }catch(error){
+    } catch (error) {
 
         message.textContent =
-            "Server se connection nahi ho raha.";
+            error.message === "Failed to fetch"
+            ? "Server connection nahi ho raha. Render server check karo."
+            : error.message;
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Create / Open Locker";
 
     }
-
 }
 
 
 /* Upload files */
-async function uploadFiles(files){
+async function uploadFiles(files) {
 
-    if(!files.length) return;
+    const fileMessage =
+        document.getElementById("fileMessage");
 
-    for(const file of files){
+    if (!files || files.length === 0) return;
 
-        const formData = new FormData();
+    fileMessage.textContent = "Uploading files...";
 
-        formData.append("file",file);
+    try {
 
-        try{
+        for (const file of files) {
 
-            await fetch("/api/upload",{
+            const formData = new FormData();
 
-                method:"POST",
+            formData.append("file", file);
 
-                body:formData
-
+            await api("/api/upload", {
+                method: "POST",
+                body: formData
             });
-
-        }catch(error){
-
-            alert("Upload failed: " + file.name);
 
         }
 
-    }
+        fileMessage.textContent = "Files uploaded successfully!";
 
-    loadFiles();
+        await loadFiles();
+
+    } catch (error) {
+
+        fileMessage.textContent =
+            "Upload error: " + error.message;
+
+    } finally {
+
+        document.getElementById("fileInput").value = "";
+
+    }
 }
 
 
-/* Load user's files */
-async function loadFiles(){
-
-    const response =
-        await fetch("/api/files");
-
-    const files =
-        await response.json();
+/* Load files */
+async function loadFiles() {
 
     const list =
         document.getElementById("fileList");
 
-    document.getElementById("fileCount")
-        .textContent = files.length;
+    try {
 
-    let total = 0;
+        const response = await api("/api/files");
 
-    files.forEach(file=>{
-        total += file.size;
-    });
+        const files = await response.json();
 
-    document.getElementById("storageSize")
-        .textContent = formatSize(total);
+        document.getElementById("fileCount").textContent =
+            files.length;
 
+        const total = files.reduce(
+            (sum, file) => sum + file.size,
+            0
+        );
 
-    if(files.length === 0){
+        document.getElementById("storageSize").textContent =
+            formatSize(total);
 
-        list.innerHTML =
-            `<div class="empty">
-                No files uploaded yet.
-             </div>`;
+        list.replaceChildren();
 
-        return;
+        if (files.length === 0) {
+
+            const empty = document.createElement("div");
+            empty.className = "empty";
+            empty.textContent = "No files uploaded yet.";
+
+            list.appendChild(empty);
+
+            return;
+        }
+
+        files.forEach(file => {
+
+            const row = document.createElement("div");
+            row.className = "file";
+
+            const info = document.createElement("div");
+            info.className = "file-info";
+
+            const filename = document.createElement("div");
+            filename.className = "file-name";
+            filename.textContent = "📄 " + file.originalName;
+
+            const size = document.createElement("div");
+            size.className = "file-size";
+            size.textContent = formatSize(file.size);
+
+            info.append(filename, size);
+
+            const buttons = document.createElement("div");
+            buttons.className = "file-buttons";
+
+            const download = document.createElement("button");
+            download.className = "secondary";
+            download.textContent = "Download";
+            download.addEventListener("click", () => downloadFile(file.id));
+
+            const remove = document.createElement("button");
+            remove.className = "secondary";
+            remove.textContent = "Delete";
+            remove.addEventListener("click", () => deleteFile(file.id));
+
+            buttons.append(download, remove);
+            row.append(info, buttons);
+
+            list.appendChild(row);
+
+        });
+
+    } catch (error) {
+
+        list.textContent = "Files load nahi ho paayi: " + error.message;
+
     }
-
-
-    list.innerHTML = "";
-
-    files.forEach(file=>{
-
-        const div =
-            document.createElement("div");
-
-        div.className = "file";
-
-        div.innerHTML = `
-
-            <div class="file-info">
-
-                <div class="file-name">
-                    📄 ${escapeHTML(file.originalName)}
-                </div>
-
-                <div class="file-size">
-                    ${formatSize(file.size)}
-                </div>
-
-            </div>
-
-            <div class="file-buttons">
-
-                <button
-                    class="secondary"
-                    onclick="downloadFile('${file.id}')"
-                >
-                    Download
-                </button>
-
-                <button
-                    class="secondary"
-                    onclick="deleteFile('${file.id}')"
-                >
-                    Delete
-                </button>
-
-            </div>
-        `;
-
-        list.appendChild(div);
-
-    });
-
 }
 
 
 /* Download */
-function downloadFile(id){
+async function downloadFile(id) {
 
-    window.location.href =
-        "/api/download/" + id;
+    try {
 
+        const response =
+            await api("/api/download/" + encodeURIComponent(id));
+
+        const blob = await response.blob();
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "VaultBox-file";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+
+    } catch (error) {
+
+        alert("Download failed: " + error.message);
+
+    }
 }
 
 
 /* Delete */
-async function deleteFile(id){
+async function deleteFile(id) {
 
-    if(!confirm("Delete this file?")) return;
+    if (!confirm("Are you sure you want to delete this file?")) {
+        return;
+    }
 
-    await fetch("/api/files/" + id,{
+    try {
 
-        method:"DELETE"
+        await api("/api/files/" + encodeURIComponent(id), {
+            method: "DELETE"
+        });
 
-    });
+        await loadFiles();
 
-    loadFiles();
+    } catch (error) {
 
+        alert("Delete failed: " + error.message);
+
+    }
 }
 
 
 /* Logout */
-async function logout(){
+async function logout() {
 
-    await fetch("/api/logout",{
-        method:"POST"
-    });
+    try {
 
-    location.reload();
+        await api("/api/logout", {
+            method: "POST"
+        });
+
+    } catch (error) {
+
+        console.error(error);
+
+    }
+
+    currentUser = null;
+
+    document.getElementById("dashboard").style.display = "none";
+    document.getElementById("authCard").style.display = "block";
+
+    document.getElementById("password").value = "";
+    document.getElementById("message").textContent = "Locker locked.";
 
 }
 
 
 /* Format file size */
-function formatSize(bytes){
+function formatSize(bytes) {
 
-    if(bytes < 1024)
-        return bytes + " B";
+    if (bytes < 1024) return bytes + " B";
 
-    if(bytes < 1024*1024)
-        return (bytes/1024).toFixed(1) + " KB";
+    if (bytes < 1024 * 1024) {
+        return (bytes / 1024).toFixed(1) + " KB";
+    }
 
-    if(bytes < 1024*1024*1024)
-        return (bytes/1024/1024).toFixed(1) + " MB";
+    if (bytes < 1024 * 1024 * 1024) {
+        return (bytes / 1024 / 1024).toFixed(1) + " MB";
+    }
 
-    return (bytes/1024/1024/1024).toFixed(1) + " GB";
-}
+    return (bytes / 1024 / 1024 / 1024).toFixed(1) + " GB";
 
-
-/* Prevent HTML injection in filenames */
-function escapeHTML(text){
-
-    return text
-        .replaceAll("&","&amp;")
-        .replaceAll("<","&lt;")
-        .replaceAll(">","&gt;")
-        .replaceAll('"',"&quot;")
-        .replaceAll("'","&#039;");
 }
 
 </script>
 
 </body>
-  </html>
+    </html>
+    
